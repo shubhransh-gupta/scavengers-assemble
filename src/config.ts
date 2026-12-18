@@ -5,13 +5,23 @@ import { StarkConfig, HeroProfile, HeroId } from './types.js';
 
 dotenv.config();
 
+function detectDefaultProvider(): 'gemini' | 'claude-code' | 'openai' | 'grok' | 'ollama' | 'mock' {
+  if (process.env.STARK_PROVIDER) return process.env.STARK_PROVIDER as any;
+  if (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY) return 'gemini';
+  if (process.env.ANTHROPIC_API_KEY || process.env.CLAUDE_CODE) return 'claude-code';
+  if (process.env.OPENAI_API_KEY) return 'openai';
+  if (process.env.XAI_API_KEY) return 'grok';
+  if (process.env.OLLAMA_ENABLED) return 'ollama';
+  return 'mock';
+}
+
 export const DEFAULT_CONFIG: StarkConfig = {
   version: '1.0.0',
   orchestrator: {
     name: 'Tony Stark',
     callsign: 'IRON_MAN',
-    aiProvider: (process.env.STARK_PROVIDER as any) || 'mock',
-    model: process.env.STARK_MODEL || 'claude-3-7-sonnet',
+    aiProvider: detectDefaultProvider(),
+    model: process.env.STARK_MODEL || 'gemini-3.5-flash-lite',
     jarvisTelemetry: true,
   },
   arcReactor: {

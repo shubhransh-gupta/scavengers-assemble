@@ -194,37 +194,62 @@ export class StarkOrchestrator extends EventEmitter {
     const nonCapDirectives = directives.filter((d) => d.assignedHero !== 'captain-america');
     const capDirective = directives.find((d) => d.assignedHero === 'captain-america');
 
-    for (const directive of nonCapDirectives) {
-      const hero = this.heroes.get(directive.assignedHero);
-      if (!hero) continue;
+    // Execute specialist Swarm concurrently (true multi-agent Swarm orchestration)
+    this.comms.send(
+      'orchestrator',
+      'all',
+      'war-room',
+      `[SWARM // LAUNCH] Spawning ${nonCapDirectives.length} parallel specialist agents...`
+    );
 
-      directive.status = 'in-progress';
-      directive.startedAt = Date.now();
-      this.comms.send(hero.profile.id, 'all', 'directives', `[ACTION // ${hero.profile.name.toUpperCase()}] Writing source code for "${directive.title}"...`);
-      this.emit('directive-started', directive);
-      this.emit('mission-updated', mission);
+    await Promise.allSettled(
+      nonCapDirectives.map(async (directive) => {
+        const hero = this.heroes.get(directive.assignedHero);
+        if (!hero) return;
 
-      try {
-        const result = await hero.executeDirective(directive);
-        directive.status = 'completed';
-        directive.completedAt = Date.now();
-        directive.outputs = {
-          logs: [result.output],
-          qaReview: result.data?.qaReview,
-          securityAudit: result.data?.securityAudit,
-          testResults: result.data?.testResults,
-        };
-        mission.arcReactorPowerUsed += result.tokensUsed;
-        this.comms.send(hero.profile.id, 'all', 'directives', `[COMPLETED // ${hero.profile.name.toUpperCase()}] Finished "${directive.title}". Tokens: ${result.tokensUsed}.`);
-      } catch (err: any) {
-        directive.status = 'failed';
-        directive.outputs = { logs: [`Error: ${err.message}`] };
-        this.comms.send(hero.profile.id, 'all', 'directives', `[ERROR // ${hero.profile.name.toUpperCase()}] ${err.message}`);
-      }
+        directive.status = 'in-progress';
+        directive.startedAt = Date.now();
+        this.comms.send(
+          hero.profile.id,
+          'all',
+          'directives',
+          `[SWARM ACTION // ${hero.profile.name.toUpperCase()}] Executing "${directive.title}"...`
+        );
+        this.emit('directive-started', directive);
+        this.emit('mission-updated', mission);
 
-      this.emit('directive-completed', directive);
-      this.emit('mission-updated', mission);
-    }
+        try {
+          const result = await hero.executeDirective(directive);
+          directive.status = 'completed';
+          directive.completedAt = Date.now();
+          directive.outputs = {
+            logs: [result.output],
+            qaReview: result.data?.qaReview,
+            securityAudit: result.data?.securityAudit,
+            testResults: result.data?.testResults,
+          };
+          mission.arcReactorPowerUsed += result.tokensUsed;
+          this.comms.send(
+            hero.profile.id,
+            'all',
+            'directives',
+            `[SWARM DONE // ${hero.profile.name.toUpperCase()}] Completed "${directive.title}". Tokens: ${result.tokensUsed}.`
+          );
+        } catch (err: any) {
+          directive.status = 'failed';
+          directive.outputs = { logs: [`Error: ${err.message}`] };
+          this.comms.send(
+            hero.profile.id,
+            'all',
+            'directives',
+            `[SWARM ERROR // ${hero.profile.name.toUpperCase()}] ${err.message}`
+          );
+        }
+
+        this.emit('directive-completed', directive);
+        this.emit('mission-updated', mission);
+      })
+    );
 
     if (capDirective) {
       mission.status = 'review';

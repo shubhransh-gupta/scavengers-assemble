@@ -33,6 +33,7 @@ export class GeminiProvider extends BaseProvider {
         const response = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(20000),
           body: JSON.stringify({
             contents: [
               {
@@ -50,6 +51,9 @@ export class GeminiProvider extends BaseProvider {
         if (!response.ok) {
           const errorText = await response.text();
           lastError = new Error(`Gemini API Error (${response.status}) on model ${model}: ${errorText}`);
+          if (response.status === 429 || response.status === 503 || response.status === 504) {
+            await new Promise((r) => setTimeout(r, 800));
+          }
           continue;
         }
 

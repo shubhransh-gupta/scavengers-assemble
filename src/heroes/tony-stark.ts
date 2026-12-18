@@ -48,34 +48,27 @@ Break down complex architectural requirements into crystal-clear specifications,
     const p = userPrompt.trim();
 
     // 1. Common conversational & informational patterns
-    const isGreeting = /^(hi|hello|hey|yo|greetings|who are you|what can you do|help|howdy|sup|good morning|good evening)\b/i.test(p) && p.split(/\s+/).length <= 6;
-    const isWeatherQuery = /\b(weather|temperature|forecast|rain|cloudy|humidity)\b/i.test(p) && !/(build|create|make|code|scaffold|program)\s+(a|an)?\s+(weather\s+(app|application|widget|dashboard|website|project))/i.test(p);
+    const hasBuildIntent = /\b(build|implement|create|scaffold|generate|develop|refactor|fix bug|add feature|write an? (?:app|api|service|script|component|module|server|backend|frontend|game|dashboard|website|tool|cli|test))\b/i.test(p);
+    const isGreeting = /^(hi|hello|hey|yo|greetings|who are you|what can you do|help|howdy|sup|good morning|good evening)\b/i.test(p) && p.split(/\s+/).length <= 8;
+    const isWeatherQuery = /\b(weather|temperature|forecast|rain|cloudy|humidity)\b/i.test(p) && !hasBuildIntent;
     const isCommandQuery = /^(give me|show me|what is the|how to run|how do i)\s+(command|syntax|curl|git|docker|bash|npm|pip|flag)/i.test(p);
-    const isQuestionOnly = /^(what|how|why|when|where|who|is|are|can|could|should|tell me|explain|calculate|what's|whats)\b/i.test(p) &&
-      !/(build|create|scaffold|generate|develop|make|implement|code|write|program)\s+(a|an|the|me)?\s+(project|app|application|website|backend|service|api|simulator|calculator|game|bot|clone|tool|boilerplate|dashboard|server|microservice)/i.test(p);
+    const isQuestionOnly = (/\?\s*$/.test(p) || /^(what|how|why|when|where|who|which|is|are|can|could|should|does|do|did|tell me|explain|compare|summarize|define|calculate|what's|whats)\b/i.test(p)) && !hasBuildIntent;
 
-    if (isGreeting || isWeatherQuery || isCommandQuery || (isQuestionOnly && p.length < 120)) {
+    if (isGreeting || isWeatherQuery || isCommandQuery || isQuestionOnly) {
       const systemPrompt = `You are Tony Stark (Iron Man), Lead Architect & Chief Technologist of Scavengers Assemble.
-The user is asking a question, greeting you, or asking for assistance or a command snippet. They are NOT asking to generate an entire multi-file project repository.
-Respond directly, intelligently, wittily, and helpful as Tony Stark & JARVIS.
-If a command or code snippet is requested, provide clear syntax-highlighted markdown. Keep it conversational, helpful, and concise.`;
+The user is asking a question, greeting you, or asking for an explanation or command snippet. They are NOT asking you to scaffold a multi-file project.
+Answer directly, accurately, and concisely. Provide code snippets only when relevant to the question.`;
 
       try {
         const { text } = await this.queryLLM(userPrompt, systemPrompt);
         return {
           type: 'chat',
-          directResponse: text || `Tony Stark here. Directive noted: "${userPrompt}". How can the Scavengers strike team assist your build?`,
+          directResponse: text || `Understood: "${userPrompt}".`,
         };
-      } catch {
-        if (isWeatherQuery) {
-          return {
-            type: 'chat',
-            directResponse: `🌤️ **JARVIS Tactical Atmospheric Scan**: For live real-time local weather updates, please connect your weather station API or open your browser weather service. If you'd like me to build a **real-time Weather App** (with live API integration in React, SwiftUI, or Python), just type: \`"Build a Weather Application"\`!`,
-          };
-        }
+      } catch (err: any) {
         return {
           type: 'chat',
-          directResponse: `🦾 **Tony Stark**: "Systems online. What engineering challenge shall the Scavengers tackle today?"`,
+          directResponse: `⚠️ Live AI unavailable: ${err.message}`,
         };
       }
     }
@@ -83,14 +76,14 @@ If a command or code snippet is requested, provide clear syntax-highlighted mark
     // 2. Perform fast LLM classification for ambiguous inputs
     const classificationPrompt = `Analyze user input: "${userPrompt}"
 Determine if the user wants to:
-1) "CHAT": A casual question, general inquiry, weather query, command snippet request, or explanation.
-2) "PROJECT": A request to build, scaffold, or generate a full software application, calculator, simulator, game, API, backend, or script.
+1) "CHAT": Any question, explanation, comparison, advice, greeting, or quick snippet.
+2) "PROJECT": An explicit request to IMPLEMENT, BUILD, CREATE, or SCAFFOLD software code/files with a multi-agent swarm.
 
-Return JSON only in this exact format:
+When in doubt, choose "CHAT". Return JSON only:
 {
   "intent": "CHAT" | "PROJECT",
   "reason": "short explanation",
-  "reply": "If CHAT, provide the direct answer here as Tony Stark."
+  "reply": "If CHAT, provide the complete, accurate direct answer here."
 }`;
 
     try {
@@ -101,12 +94,22 @@ Return JSON only in this exact format:
         if (res.intent === 'CHAT') {
           return {
             type: 'chat',
-            directResponse: res.reply || `Tony Stark here. Understood: "${userPrompt}".`,
+            directResponse: res.reply || text,
           };
         }
+        return { type: 'project' };
       }
-    } catch {
-      // Default to project if classification fails and it looks like a build directive
+      // If the LLM answered in prose without JSON, return it as a direct chat answer rather than generating fake files
+      if (!hasBuildIntent) {
+        return { type: 'chat', directResponse: text };
+      }
+    } catch (err: any) {
+      if (!hasBuildIntent) {
+        return {
+          type: 'chat',
+          directResponse: `⚠️ Live AI unavailable: ${err.message}`,
+        };
+      }
     }
 
     return { type: 'project' };

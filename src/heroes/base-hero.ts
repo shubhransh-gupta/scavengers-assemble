@@ -72,7 +72,22 @@ export abstract class BaseHero {
 
     const provider = this.providers.get(targetProviderType) || geminiProvider;
     if (!provider) {
-      throw new Error(`[Hero ${this.profile.name}] No AI provider available. Please ensure GEMINI_API_KEY is configured.`);
+      throw new Error(`[Hero ${this.profile.name}] No AI provider available. Set GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, or OLLAMA_ENABLED=1.`);
+    }
+
+    const realProvidersConfigured = ['gemini', 'claude-code', 'openai', 'grok', 'ollama'].some((p) =>
+      this.arcReactor.canExecute(p as ProviderType, 1)
+    );
+    if (
+      targetProviderType === 'mock' &&
+      !realProvidersConfigured &&
+      process.env.STARK_ALLOW_MOCK !== '1' &&
+      process.env.NODE_ENV !== 'test' &&
+      process.env.VITEST !== 'true'
+    ) {
+      throw new Error(
+        `[Hero ${this.profile.name}] No live AI API key configured. Export GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY, or set OLLAMA_ENABLED=1 (or STARK_ALLOW_MOCK=1 for demo mode).`
+      );
     }
 
     try {
