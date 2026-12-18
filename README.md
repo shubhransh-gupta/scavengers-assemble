@@ -1,14 +1,14 @@
 <p align="center">
-  <a href="https://github.com/shubhransh-gupta/scavengers-assemble/stargazers">
-    <img src="https://img.shields.io/github/stars/shubhransh-gupta/scavengers-assemble?style=for-the-badge&logo=github&color=FFD700&labelColor=030712" alt="Stars" />
+  <a href="https://github.com/Yajur-Veda/scavengers-assemble/stargazers">
+    <img src="https://img.shields.io/github/stars/Yajur-Veda/scavengers-assemble?style=for-the-badge&logo=github&color=FFD700&labelColor=030712" alt="Stars" />
   </a>
-  <a href="https://github.com/shubhransh-gupta/scavengers-assemble/network/members">
-    <img src="https://img.shields.io/github/forks/shubhransh-gupta/scavengers-assemble?style=for-the-badge&logo=github&color=00D4FF&labelColor=030712" alt="Forks" />
+  <a href="https://github.com/Yajur-Veda/scavengers-assemble/network/members">
+    <img src="https://img.shields.io/github/forks/Yajur-Veda/scavengers-assemble?style=for-the-badge&logo=github&color=00D4FF&labelColor=030712" alt="Forks" />
   </a>
-  <a href="https://github.com/shubhransh-gupta/scavengers-assemble/issues">
+  <a href="https://github.com/Yajur-Veda/scavengers-assemble/issues">
     <img src="https://img.shields.io/github/issues/shubhransh-gupta/scavengers-assemble?style=for-the-badge&logo=github&color=A855F7&labelColor=030712" alt="Issues" />
   </a>
-  <a href="https://github.com/shubhransh-gupta/scavengers-assemble/blob/main/LICENSE">
+  <a href="https://github.com/Yajur-Veda/scavengers-assemble/blob/main/LICENSE">
     <img src="https://img.shields.io/badge/LICENSE-MIT-00FF87?style=for-the-badge&labelColor=030712" alt="MIT License" />
   </a>
   <img src="https://img.shields.io/badge/NODE->= 18.0.0-FFC107?style=for-the-badge&logo=node.js&labelColor=030712" alt="Node" />
@@ -40,8 +40,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/shubhransh-gupta/scavengers-assemble/stargazers">
-    <img src="https://img.shields.io/github/stars/shubhransh-gupta/scavengers-assemble?style=social&label=⭐%20Star%20Scavengers%20Assemble" />
+  <a href="https://github.com/Yajur-Veda/scavengers-assemble/stargazers">
+    <img src="https://img.shields.io/github/stars/Yajur-Veda/scavengers-assemble?style=social&label=⭐%20Star%20Scavengers%20Assemble" />
   </a>
 </p>
 
@@ -63,9 +63,9 @@
 
 | Platform | Location | What It Does |
 | :--- | :--- | :--- |
-| 🚀 **Public Marketing Site** | [**View Live Showcase**](https://shubhransh-gupta.github.io/scavengers-assemble/) | Futuristic landing page showcasing superhero multi-agent architecture, provider benchmarks, and quickstart guide. |
+| 🚀 **Public Marketing Site** | [**View Live Showcase**](https://yajur-veda.github.io/scavengers-assemble/) | Futuristic landing page showcasing superhero multi-agent architecture, provider benchmarks, and quickstart guide. |
 | 🖥️ **Local Product App** | `http://localhost:3000/` | **Interactive 3D Minecraft Mission Control HUD** — Live code execution, JARVIS voice comms, workspace file generator, and DAG visualizer. |
-| 📁 **GitHub Repository** | [**Source Code**](https://github.com/shubhransh-gupta/scavengers-assemble) | Full TypeScript source code, tests, and CLI binary. |
+| 📁 **GitHub Repository** | [**Source Code**](https://github.com/Yajur-Veda/scavengers-assemble) | Full TypeScript source code, tests, and CLI binary. |
 
 ---
 
@@ -132,7 +132,7 @@
 ### Option 1: Global CLI Launch (Recommended)
 ```bash
 # Clone the repository
-git clone https://github.com/shubhransh-gupta/scavengers-assemble.git
+git clone https://github.com/Yajur-Veda/scavengers-assemble.git
 cd scavengers-assemble
 
 # Install dependencies and build TypeScript
@@ -199,7 +199,7 @@ scavengers-assemble/
 ## 🤝 Contributing
 
 Contributions from the developer multiverse are welcome!
-1. Fork the repo: `https://github.com/shubhransh-gupta/scavengers-assemble`
+1. Fork the repo: `https://github.com/Yajur-Veda/scavengers-assemble`
 2. Create your feature branch: `git checkout -b feature/amazing-superpower`
 3. Commit your changes: `git commit -m 'feat: add Wolverine AST debugger'`
 4. Push to branch: `git push origin feature/amazing-superpower`
